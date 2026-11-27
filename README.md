@@ -146,6 +146,8 @@ Quick reactions without search: `like`, `heart`, `laugh`, `surprised`, `sad`, `a
 | `teams_create_event` | Create a personal Outlook event, no invitations sent (via Outlook Web, headless) |
 | `teams_delete_event` | Delete one event by exact id (moved to Deleted Items) |
 
+Outlook calendar tools rely on an undocumented API: see [docs/outlook-calendar-api.md](docs/outlook-calendar-api.md) for how to update them if it changes.
+
 ### Files
 
 | Tool | Description |
