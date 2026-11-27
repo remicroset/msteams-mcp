@@ -228,6 +228,20 @@ export function getRegion(): string {
 }
 
 /**
+ * Gets the region segment for CSA (chat service aggregator) URLs.
+ *
+ * CSA is served per continent ("amer", "emea", "apac"), not per datacentre region
+ * ("ca", "us", "uk"…): /api/csa/ca/... answers 401 while /api/csa/amer/... works.
+ * The session config exposes the right base in chatSvcAggAfd (csaServiceUrl, e.g.
+ * "https://teams.microsoft.com/api/csa/amer"); fall back to the datacentre region.
+ */
+export function getCsaRegion(): string {
+  const url = getRegionConfig()?.csaServiceUrl;
+  const match = url?.match(/\/api\/csa\/([^/?#]+)/);
+  return match?.[1] ?? getRegion();
+}
+
+/**
  * Gets the Teams base URL from session config.
  * 
  * Returns the base URL for API calls (e.g., "https://teams.microsoft.com" for

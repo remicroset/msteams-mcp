@@ -9,7 +9,7 @@ import { httpRequest } from '../utils/http.js';
 import { CSA_API, getCsaHeaders } from '../utils/api-config.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { type Result, ok, err } from '../types/result.js';
-import { requireCsaAuth, getApiConfig } from '../utils/auth-guards.js';
+import { requireCsaAuth, getApiConfig, getCsaRegion } from '../utils/auth-guards.js';
 import {
   getConversationProperties,
   extractParticipantNames,
@@ -45,7 +45,8 @@ export async function getFavorites(): Promise<Result<FavoritesResult>> {
   }
   const { auth, csaToken } = authResult.value;
 
-  const { region, baseUrl } = getApiConfig();
+  const { baseUrl } = getApiConfig();
+  const region = getCsaRegion();
   const url = CSA_API.conversationFolders(region, baseUrl);
 
   const response = await httpRequest<Record<string, unknown>>(
@@ -143,7 +144,8 @@ async function modifyFavorite(
   }
   const { auth, csaToken } = authResult.value;
 
-  const { region, baseUrl } = getApiConfig();
+  const { baseUrl } = getApiConfig();
+  const region = getCsaRegion();
 
   // Get current folder state
   const currentState = await getFavorites();
@@ -203,7 +205,8 @@ export async function getMyTeamsAndChannels(): Promise<Result<TeamsListResult>> 
   }
   const { auth, csaToken } = authResult.value;
 
-  const { region, baseUrl } = getApiConfig();
+  const { baseUrl } = getApiConfig();
+  const region = getCsaRegion();
   const url = CSA_API.teamsList(region, baseUrl);
 
   const response = await httpRequest<Record<string, unknown>>(
@@ -254,7 +257,8 @@ export async function getCustomEmojis(): Promise<Result<CustomEmojisResult>> {
   }
   const { auth, csaToken } = authResult.value;
 
-  const { region, baseUrl } = getApiConfig();
+  const { baseUrl } = getApiConfig();
+  const region = getCsaRegion();
   const url = CSA_API.customEmojis(region, baseUrl);
 
   const response = await httpRequest<Record<string, unknown>>(
