@@ -146,6 +146,7 @@ export const CreateEventInputSchema = z.object({
   body: z.string().max(10000).optional(),
   showAs: z.enum(['Free', 'Tentative', 'Busy', 'OOF']).optional(),
   reminderMinutes: z.number().int().min(0).max(10080).optional(),
+  categories: z.array(z.string().min(1).max(100)).max(10).optional(),
 });
 
 export const DeleteEventInputSchema = z.object({
@@ -178,6 +179,7 @@ const createEventToolDefinition: Tool = {
       body: { type: 'string', description: 'Optional plain-text description.' },
       showAs: { type: 'string', enum: ['Free', 'Tentative', 'Busy', 'OOF'], description: 'Availability shown to others (default Busy).' },
       reminderMinutes: { type: 'number', description: 'Reminder in minutes before start (default 15, 0 disables).' },
+      categories: { type: 'array', items: { type: 'string' }, description: 'Outlook categories to apply (e.g. ["solo"]). Names need not exist in the user\'s category list.' },
     },
     required: ['subject', 'start', 'end'],
   },

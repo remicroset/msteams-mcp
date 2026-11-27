@@ -74,6 +74,8 @@ export interface CreateEventInput {
   showAs?: 'Free' | 'Tentative' | 'Busy' | 'OOF';
   /** Reminder in minutes before start; 0 disables the reminder. */
   reminderMinutes?: number;
+  /** Outlook categories (e.g. ["solo"]). */
+  categories?: string[];
 }
 
 type OwaPayload = Record<string, unknown>;
@@ -272,6 +274,7 @@ export async function createCalendarEvent(input: CreateEventInput): Promise<Resu
           ReminderIsSet: reminder > 0,
           ReminderMinutesBeforeStart: reminder,
           IsResponseRequested: true,
+          Categories: input.categories ?? [],
           ClientSeriesId: `localevent:${crypto.randomUUID()}`,
         }],
       },
@@ -293,7 +296,7 @@ export async function createCalendarEvent(input: CreateEventInput): Promise<Resu
       isAllDay: false,
       isCancelled: false,
       sensitivity: 'Normal',
-      categories: [],
+      categories: input.categories ?? [],
     });
   });
 }
