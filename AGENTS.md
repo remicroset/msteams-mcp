@@ -217,6 +217,7 @@ Session state and token cache files are protected by:
 | `teams_add_reaction` | Add an emoji reaction to a message |
 | `teams_remove_reaction` | Remove an emoji reaction from a message |
 | `teams_get_meetings` | Get meetings from calendar (upcoming/past by date range) |
+| `teams_list_team_channels` | List all channels of the user's teams (optional team and name filters) |
 | `teams_get_transcript` | Get meeting transcript (requires threadId from teams_get_meetings) |
 | `teams_list_calendar_events` | List all Outlook events in a range (Outlook Web API, includes personal appointments) |
 | `teams_create_event` | Create a personal Outlook event (OWA CreateCalendarEvent, no invitations) |

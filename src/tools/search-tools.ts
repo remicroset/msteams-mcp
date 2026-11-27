@@ -7,6 +7,7 @@ import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolContext, ToolResult } from './index.js';
 import { handleApiResult } from './index.js';
 import { searchMessages, searchEmails, searchChannels } from '../api/substrate-api.js';
+import { getMyTeamsAndChannels } from '../api/csa-api.js';
 import { getThreadMessages, getConsumptionHorizon, markAsRead } from '../api/chatsvc-api.js';
 import { parseTeamsMessageUrl } from '../utils/parsers.js';
 import { ErrorCode, createError } from '../types/errors.js';
@@ -45,6 +46,11 @@ export const GetThreadInputSchema = z.object({
 export const FindChannelInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
   limit: z.number().min(1).max(MAX_CHANNEL_LIMIT).optional().default(DEFAULT_CHANNEL_LIMIT),
+});
+
+export const ListTeamChannelsInputSchema = z.object({
+  team: z.string().optional(),
+  nameContains: z.string().optional(),
 });
 
 export const SearchEmailInputSchema = z.object({
@@ -140,6 +146,25 @@ const findChannelToolDefinition: Tool = {
       },
     },
     required: ['query'],
+  },
+};
+
+const listTeamChannelsToolDefinition: Tool = {
+  name: 'teams_list_team_channels',
+  description: 'List the teams the user belongs to with ALL their channels (full membership enumeration, not a name search). Use it to list every channel of one team or to find channels by part of their name. Optional filters: "team" (team name, partial; or group ID, or team thread ID) and "nameContains" (channel name, partial, case-insensitive). Each channel has channelId (use with teams_get_thread) and channelType; each team has groupId and teamThreadId.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      team: {
+        type: 'string',
+        description: 'Team to keep: display name (partial), group ID (GUID) or team thread ID (19:...@thread.skype). Omit for all teams.',
+      },
+      nameContains: {
+        type: 'string',
+        description: 'Keep only channels whose name contains this text (case-insensitive), e.g. "Alertes".',
+      },
+    },
+    required: [],
   },
 };
 
@@ -371,6 +396,33 @@ async function handleFindChannel(
   }));
 }
 
+async function handleListTeamChannels(
+  input: z.infer<typeof ListTeamChannelsInputSchema>,
+  _ctx: ToolContext
+): Promise<ToolResult> {
+  const result = await getMyTeamsAndChannels();
+  const team = input.team?.trim().toLowerCase();
+  const text = input.nameContains?.trim().toLowerCase();
+
+  return handleApiResult(result, (value) => {
+    const teams = value.teams
+      .filter(t => !team
+        || t.teamName.toLowerCase().includes(team)
+        || t.threadId.toLowerCase() === team
+        || t.channels.some(c => c.teamId.toLowerCase() === team))
+      .map(t => ({
+        teamName: t.teamName,
+        teamThreadId: t.threadId,
+        groupId: t.channels[0]?.teamId ?? '',
+        channels: t.channels
+          .filter(c => !text || c.channelName.toLowerCase().includes(text))
+          .map(c => ({ channelId: c.channelId, channelName: c.channelName, channelType: c.channelType })),
+      }))
+      .filter(t => !text || t.channels.length > 0);
+    return { teamCount: teams.length, channelCount: teams.reduce((n, t) => n + t.channels.length, 0), teams };
+  });
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
@@ -393,6 +445,12 @@ export const findChannelTool: RegisteredTool<typeof FindChannelInputSchema> = {
   handler: handleFindChannel,
 };
 
+export const listTeamChannelsTool: RegisteredTool<typeof ListTeamChannelsInputSchema> = {
+  definition: listTeamChannelsToolDefinition,
+  schema: ListTeamChannelsInputSchema,
+  handler: handleListTeamChannels,
+};
+
 export const searchEmailTool: RegisteredTool<typeof SearchEmailInputSchema> = {
   definition: searchEmailToolDefinition,
   schema: SearchEmailInputSchema,
@@ -400,4 +458,4 @@ export const searchEmailTool: RegisteredTool<typeof SearchEmailInputSchema> = {
 };
 
 /** All search-related tools. */
-export const searchTools = [searchTool, getThreadTool, findChannelTool, searchEmailTool];
+export const searchTools = [searchTool, getThreadTool, findChannelTool, listTeamChannelsTool, searchEmailTool];

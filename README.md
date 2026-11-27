@@ -141,6 +141,7 @@ Quick reactions without search: `like`, `heart`, `laugh`, `surprised`, `sad`, `a
 | Tool | Description |
 |------|-------------|
 | `teams_get_meetings` | Calendar meetings (default: next 7 days) |
+| `teams_list_team_channels` | All channels of the teams the user belongs to (filter by team or channel name) |
 | `teams_get_transcript` | Meeting transcript (`threadId` from `teams_get_meetings`) |
 | `teams_list_calendar_events` | All Outlook calendar events in a range, including personal appointments (via Outlook Web, headless) |
 | `teams_create_event` | Create a personal Outlook event, no invitations sent (via Outlook Web, headless) |
